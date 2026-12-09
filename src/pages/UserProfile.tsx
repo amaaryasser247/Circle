@@ -1,0 +1,213 @@
+import { useCallback, useContext, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Avatar, Button, addToast } from "@heroui/react";
+import { ArrowLeft, UserCheck, UserPlus } from "lucide-react";
+import { usersService } from "../services/usersService";
+import { postsService } from "../services/postsService";
+import { commentsService } from "../services/commentsService";
+import { authContext } from "../contexts/authContext";
+import PostCard from "../components/PostCard";
+import LoadingScreen from "../components/LoadingScreen";
+import type { Post } from "../interfaces/post";
+import type { User } from "../interfaces/user";
+
+export default function UserProfile() {
+  const { userId } = useParams<{ userId: string }>();
+  const navigate = useNavigate();
+  const { user: myUser } = useContext(authContext);
+
+  const [profileUser, setProfileUser] = useState<User | null>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isTogglingFollow, setIsTogglingFollow] = useState(false);
+
+  const loadProfile = useCallback(async () => {
+    if (!userId) return;
+    try {
+      setIsLoading(true);
+      const [profileRes, postsRes] = await Promise.all([
+        usersService.getUserProfile(userId),
+        usersService.getUserPosts(userId),
+      ]);
+      setProfileUser(profileRes.data.user);
+      setIsFollowing(Boolean(profileRes.data.isFollowing));
+      setPosts(postsRes.data.posts ?? []);
+    } catch (err) {
+      console.log(err);
+      addToast({
+        title: "Error",
+        description: "Could not load user profile",
+        color: "danger",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (userId && myUser?._id === userId) {
+      navigate("/profile", { replace: true });
+      return;
+    }
+    loadProfile();
+  }, [userId, myUser?._id, navigate, loadProfile]);
+
+  async function handleFollowToggle() {
+    if (!userId) return;
+    try {
+      setIsTogglingFollow(true);
+      const res = await usersService.toggleFollow(userId);
+      const next = res.data?.following ?? !isFollowing;
+      setIsFollowing(next);
+      setProfileUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              followersCount:
+                typeof res.data?.followersCount === "number"
+                  ? res.data.followersCount
+                  : prev.followersCount + (next ? 1 : -1),
+            }
+          : prev
+      );
+    } catch (err) {
+      console.log(err);
+      addToast({
+        title: "Error",
+        description: "Could not update follow status",
+        color: "danger",
+      });
+    } finally {
+      setIsTogglingFollow(false);
+    }
+  }
+
+  async function handleDeletePost(postId: string) {
+    await postsService.deletePost(postId);
+    await loadProfile();
+  }
+
+  async function handleDeleteComment(postId: string, commentId: string) {
+    await commentsService.deleteComment(postId, commentId);
+    await loadProfile();
+  }
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-6">
+        <LoadingScreen showComposer={false} />
+      </div>
+    );
+  }
+
+  if (!profileUser) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-slate-600">
+        User not found.
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+      >
+        <ArrowLeft size={16} />
+        Back
+      </button>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="h-44 bg-linear-to-r from-slate-900 via-blue-950 to-slate-800">
+          {profileUser.cover && (
+            <img
+              src={profileUser.cover}
+              alt="Cover"
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
+
+        <div className="px-6 pb-6">
+          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <Avatar
+                src={profileUser.photo}
+                name={profileUser.name}
+                className="h-24 w-24 border-4 border-white shadow-md"
+              />
+              <div className="pb-1">
+                <h1 className="text-xl font-bold text-slate-900">
+                  {profileUser.name}
+                </h1>
+                <p className="text-sm text-slate-500">@{profileUser.username}</p>
+              </div>
+            </div>
+
+            <Button
+              color={isFollowing ? "default" : "primary"}
+              variant={isFollowing ? "flat" : "solid"}
+              isLoading={isTogglingFollow}
+              onPress={handleFollowToggle}
+              startContent={
+                isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />
+              }
+              className="rounded-xl font-semibold"
+            >
+              {isFollowing ? "Following" : "Follow"}
+            </Button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              <p className="text-[11px] font-bold uppercase text-slate-500">
+                Followers
+              </p>
+              <p className="text-lg font-extrabold text-slate-900">
+                {profileUser.followersCount ?? 0}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              <p className="text-[11px] font-bold uppercase text-slate-500">
+                Following
+              </p>
+              <p className="text-lg font-extrabold text-slate-900">
+                {profileUser.followingCount ?? 0}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              <p className="text-[11px] font-bold uppercase text-slate-500">
+                Posts
+              </p>
+              <p className="text-lg font-extrabold text-slate-900">
+                {posts.length}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        {posts.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            No posts yet.
+          </div>
+        ) : (
+          posts.map((post) => (
+            <PostCard
+              key={post._id}
+              {...post}
+              deletePost={handleDeletePost}
+              deleteComment={handleDeleteComment}
+              getPosts={loadProfile}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+

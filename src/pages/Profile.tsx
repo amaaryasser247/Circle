@@ -1,0 +1,187 @@
+import { useContext, useRef, useState, type ChangeEvent } from "react";
+import { Link } from "react-router-dom";
+import { Avatar, Spinner, addToast } from "@heroui/react";
+import { Camera, KeyRound, Mail } from "lucide-react";
+import { authContext } from "../contexts/authContext";
+import { usersService } from "../services/usersService";
+import { postsService } from "../services/postsService";
+import { commentsService } from "../services/commentsService";
+import { usePosts } from "../hooks/usePosts";
+import PostCard from "../components/PostCard";
+import LoadingScreen from "../components/LoadingScreen";
+
+export default function Profile() {
+  const { user, getUserProfile } = useContext(authContext);
+  const [tab, setTab] = useState<"me" | "saved">("me");
+  const { posts, getPosts, isLoading } = usePosts({ only: tab });
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.currentTarget.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploading(true);
+      await usersService.uploadProfilePhoto(file);
+      getUserProfile();
+      addToast({
+        title: "Success",
+        description: "Profile photo updated successfully",
+        color: "success",
+      });
+    } catch (err) {
+      console.log(err);
+      addToast({
+        title: "Error",
+        description: "Could not upload profile photo",
+        color: "danger",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  async function deletePost(postId: string) {
+    await postsService.deletePost(postId);
+    getPosts();
+  }
+
+  async function deleteComment(postId: string, commentId: string) {
+    await commentsService.deleteComment(postId, commentId);
+    getPosts();
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="h-44 bg-linear-to-r from-slate-900 via-blue-950 to-slate-800" />
+
+        <div className="px-6 pb-6">
+          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <div className="relative">
+                <Avatar
+                  src={user?.photo}
+                  name={user?.name}
+                  className="h-24 w-24 border-4 border-white shadow-md"
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Upload profile photo"
+                  className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50"
+                >
+                  {isUploading ? <Spinner size="sm" /> : <Camera size={15} />}
+                </button>
+              </div>
+
+              <div className="pb-1">
+                <h1 className="text-xl font-bold text-slate-900">
+                  {user?.name}
+                </h1>
+                <p className="text-sm text-slate-500">@{user?.username}</p>
+              </div>
+            </div>
+
+            <Link
+              to="/settings"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <KeyRound size={14} />
+              Change Password
+            </Link>
+          </div>
+
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              <p className="text-[11px] font-bold uppercase text-slate-500">
+                Followers
+              </p>
+              <p className="text-lg font-extrabold text-slate-900">
+                {user?.followersCount ?? 0}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              <p className="text-[11px] font-bold uppercase text-slate-500">
+                Following
+              </p>
+              <p className="text-lg font-extrabold text-slate-900">
+                {user?.followingCount ?? 0}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              <p className="text-[11px] font-bold uppercase text-slate-500">
+                Bookmarks
+              </p>
+              <p className="text-lg font-extrabold text-slate-900">
+                {user?.bookmarksCount ?? 0}
+              </p>
+            </div>
+          </div>
+
+          {user?.email && (
+            <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+              <Mail size={14} />
+              <span>{user.email}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Sub Tabs */}
+      <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setTab("me")}
+          className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+            tab === "me"
+              ? "bg-blue-50 text-blue-600"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          My Posts
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("saved")}
+          className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+            tab === "saved"
+              ? "bg-blue-50 text-blue-600"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          Saved
+        </button>
+      </div>
+
+      {isLoading ? (
+        <LoadingScreen showComposer={false} />
+      ) : posts.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+          No posts here yet.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {posts.map((post) => (
+            <PostCard
+              key={post._id}
+              {...post}
+              deletePost={deletePost}
+              deleteComment={deleteComment}
+              getPosts={getPosts}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
