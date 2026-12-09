@@ -2,7 +2,7 @@
 import axios from "axios";
 import { createContext , useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 
-const baseUrl = import.meta.env.VITE_BASE_URL;
+const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 
 type AuthContextProviderProps ={

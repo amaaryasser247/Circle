@@ -9,7 +9,7 @@ import {schema} from "../schemas/SignUpSchema"
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const baseUrl = import.meta.env.VITE_BASE_URL;
+const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 export default function Signup() {
 

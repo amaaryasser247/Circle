@@ -1,7 +1,7 @@
 import axios from "axios";
 import type { NotificationsResponse } from "../types/responses";
 
-const baseUrl = import.meta.env.VITE_BASE_URL;
+const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 function getAuthHeaders() {
   const token = localStorage.getItem("token") ?? "";

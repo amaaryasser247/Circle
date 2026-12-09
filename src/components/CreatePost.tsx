@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { ImagePlus, X } from "lucide-react";
 
-const baseUrl = import.meta.env.VITE_BASE_URL;
+const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 type CreatePostProps = {
   onPostCreated: () => void | Promise<void>;

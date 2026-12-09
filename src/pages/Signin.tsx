@@ -9,7 +9,7 @@ import {schema} from "../schemas/signinSchema"
 import axios from "axios";
 import { authContext } from "../contexts/authContext";
 
-const baseUrl = import.meta.env.VITE_BASE_URL;
+const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 export default function Signin() {
 

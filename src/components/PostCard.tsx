@@ -40,7 +40,7 @@ import { authContext } from "./../contexts/authContext";
 import { commentsService } from "../services/commentsService";
 import { postsService } from "../services/postsService";
 
-const baseUrl = import.meta.env.VITE_BASE_URL;
+const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 interface PostCardProps extends Post {
   comments?: Comment[];
