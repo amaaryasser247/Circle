@@ -13,12 +13,38 @@ function getAuthHeaders() {
 
 class NotificationsService {
   async getNotifications(
-    unread = false,
+    unread?: boolean,
     page = 1,
-    limit = 10
+    limit = 20
   ): Promise<NotificationsResponse> {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+    if (typeof unread === "boolean") {
+      params.set("unread", String(unread));
+    }
+
     const { data } = await axios.get(
-      `${baseUrl}/notifications?unread=${unread}&page=${page}&limit=${limit}`,
+      `${baseUrl}/notifications?${params.toString()}`,
+      { headers: getAuthHeaders() }
+    );
+    return data;
+  }
+
+  async markAsRead(notificationId: string) {
+    const { data } = await axios.patch(
+      `${baseUrl}/notifications/${notificationId}/read`,
+      {},
+      { headers: getAuthHeaders() }
+    );
+    return data;
+  }
+
+  async markAllAsRead() {
+    const { data } = await axios.patch(
+      `${baseUrl}/notifications/read-all`,
+      {},
       { headers: getAuthHeaders() }
     );
     return data;
@@ -26,4 +52,3 @@ class NotificationsService {
 }
 
 export const notificationsService = new NotificationsService();
-

@@ -1,13 +1,18 @@
-import { useState, type FormEvent } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import { Button, Input, addToast } from "@heroui/react";
 import { KeyRound } from "lucide-react";
 import { usersService } from "../services/usersService";
+import { LanguageContext } from "../contexts/LanguageContext";
 
 export default function Settings() {
+  const { t } = useContext(LanguageContext);
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  const hasMismatch =
+    Boolean(confirmPassword) && newPassword !== confirmPassword;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -24,7 +29,7 @@ export default function Settings() {
     if (newPassword !== confirmPassword) {
       addToast({
         title: "Error",
-        description: "New passwords do not match",
+        description: "passwords dont match",
         color: "danger",
       });
       return;
@@ -66,24 +71,24 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
             <KeyRound size={20} />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">
-              Change Password
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              {t("changePassword")}
             </h1>
-            <p className="text-xs text-slate-500">
-              Keep your account secure by using a strong password.
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {t("changePasswordSubtitle")}
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="Current password"
+            label={t("currentPassword")}
             type="password"
             variant="bordered"
             value={password}
@@ -91,7 +96,7 @@ export default function Settings() {
             isRequired
           />
           <Input
-            label="New password"
+            label={t("newPassword")}
             type="password"
             variant="bordered"
             value={newPassword}
@@ -99,11 +104,13 @@ export default function Settings() {
             isRequired
           />
           <Input
-            label="Confirm new password"
+            label={t("confirmNewPassword")}
             type="password"
             variant="bordered"
             value={confirmPassword}
             onValueChange={setConfirmPassword}
+            isInvalid={hasMismatch}
+            errorMessage={hasMismatch ? t("passwordsDontMatch") : undefined}
             isRequired
           />
 
@@ -113,7 +120,7 @@ export default function Settings() {
             isLoading={isLoading}
             className="w-full font-semibold"
           >
-            Update password
+            {t("updatePassword")}
           </Button>
         </form>
       </div>

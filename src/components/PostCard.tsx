@@ -37,6 +37,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 
 import { authContext } from "./../contexts/authContext";
+import { LanguageContext } from "../contexts/LanguageContext";
 import { commentsService } from "../services/commentsService";
 import { postsService } from "../services/postsService";
 
@@ -148,6 +149,7 @@ export default function PostCard({
 }: PostCardProps) {
 
   const { user: myUser } = useContext(authContext);
+  const { t } = useContext(LanguageContext);
 
   const [liked, setLiked] = useState<boolean>(
     () => !!myUser?._id && likes.includes(myUser._id)
@@ -372,7 +374,9 @@ export default function PostCard({
 
     const formData = new FormData();
 
-    formData.append("body", editBody);
+    if (editBody.trim()) {
+      formData.append("body", editBody.trim());
+    }
 
     if (editImage) {
       formData.append("image", editImage);
@@ -415,8 +419,8 @@ export default function PostCard({
           className="w-10 h-10 shrink-0"
         />
 
-        <div className="bg-gray-100 rounded-xl px-4 py-3 flex-1 min-w-0">
-          <p className="text-sm font-semibold text-gray-900 mb-1">
+        <div className="bg-gray-100 dark:bg-slate-800 rounded-xl px-4 py-3 flex-1 min-w-0">
+          <p className="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-1">
             {comment.commentCreator.name}
           </p>
 
@@ -437,7 +441,7 @@ export default function PostCard({
                   onPress={cancelEditComment}
                   isDisabled={isSavingComment}
                 >
-                  Cancel
+                  {t("cancel")}
                 </Button>
 
                 <Button
@@ -447,12 +451,12 @@ export default function PostCard({
                   isLoading={isSavingComment}
                   isDisabled={!commentDraft.trim()}
                 >
-                  Save
+                  {t("save")}
                 </Button>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-gray-600 leading-6 wrap-break-word">
+            <p className="text-sm text-gray-600 dark:text-slate-300 leading-6 wrap-break-word">
               {comment.content}
             </p>
           )}
@@ -461,8 +465,8 @@ export default function PostCard({
         {isOwner && !isEditingThis && (
           <Dropdown placement="bottom-end">
             <DropdownTrigger>
-              <button className="p-2 rounded-full hover:bg-gray-100 transition">
-                <MoreHorizontal size={22} className="text-gray-600" />
+              <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition">
+                <MoreHorizontal size={22} className="text-gray-600 dark:text-slate-400" />
               </button>
             </DropdownTrigger>
 
@@ -473,7 +477,7 @@ export default function PostCard({
                 startContent={<Edit2 size={13} />}
                 onPress={() => startEditComment(comment)}
               >
-                Edit
+                {t("edit")}
               </DropdownItem>
 
               <DropdownItem
@@ -483,7 +487,7 @@ export default function PostCard({
                 startContent={<Trash size={13} />}
                 onPress={() => deleteComment?.(_id, comment._id)}
               >
-                Delete
+                {t("delete")}
               </DropdownItem>
             </DropdownMenu>
           </Dropdown>
@@ -493,7 +497,7 @@ export default function PostCard({
   }
 
   return (
-    <Card className="w-full max-w-2xl mx-auto bg-white border border-gray-200 shadow-sm rounded-2xl">
+    <Card className="w-full max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm rounded-2xl">
 
       {/* Header */}
       <CardHeader className="flex justify-between items-center gap-2 px-4 sm:px-5 pt-4 sm:pt-5 pb-3">
@@ -509,11 +513,11 @@ export default function PostCard({
           />
 
           <div className="min-w-0">
-            <h3 className="truncate font-semibold text-gray-900 text-sm hover:underline">
+            <h3 className="truncate font-semibold text-gray-900 dark:text-slate-100 text-sm hover:underline">
               {user.name}
             </h3>
 
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+            <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
               <span className="truncate">@{user.username}</span>
               <span>·</span>
               <span className="shrink-0">{formattedDate}</span>
@@ -524,16 +528,16 @@ export default function PostCard({
         {/* More Dropdown */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {isBookmarked && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-600">
-              <Bookmark size={12} className="fill-blue-600" />
-              Saved
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <Bookmark size={12} className="fill-blue-600 dark:fill-blue-400" />
+              {t("savedBadge")}
             </span>
           )}
 
           <Dropdown placement="bottom-end">
             <DropdownTrigger>
-              <button className="p-2 rounded-full hover:bg-gray-100 transition">
-                <MoreHorizontal size={22} className="text-gray-600" />
+              <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition">
+                <MoreHorizontal size={22} className="text-gray-600 dark:text-slate-400" />
               </button>
             </DropdownTrigger>
 
@@ -544,7 +548,7 @@ export default function PostCard({
                   startContent={<Bookmark size={13} />}
                   onPress={handleToggleBookmark}
                 >
-                  {isBookmarked ? "Unsave post" : "Save post"}
+                  {isBookmarked ? t("unsavePost") : t("savePost")}
                 </DropdownItem>
 
                 <DropdownItem
@@ -553,7 +557,7 @@ export default function PostCard({
                   startContent={<Edit2 size={13} />}
                   onPress={handleEdit}
                 >
-                  Edit
+                  {t("edit")}
                 </DropdownItem>
 
                 <DropdownItem
@@ -563,7 +567,7 @@ export default function PostCard({
                   startContent={<Trash size={13} />}
                   onPress={() => deletePost?.(_id)}
                 >
-                  Delete
+                  {t("delete")}
                 </DropdownItem>
               </DropdownMenu>
             ) : (
@@ -573,7 +577,7 @@ export default function PostCard({
                   startContent={<Bookmark size={13} />}
                   onPress={handleToggleBookmark}
                 >
-                  {isBookmarked ? "Unsave post" : "Save post"}
+                  {isBookmarked ? t("unsavePost") : t("savePost")}
                 </DropdownItem>
               </DropdownMenu>
             )}
@@ -593,7 +597,7 @@ export default function PostCard({
             <Textarea
               value={editBody}
               onValueChange={setEditBody}
-              placeholder="What's on your mind?"
+              placeholder={t("whatsOnMindPlaceholder")}
               minRows={3}
               variant="bordered"
             />
@@ -632,7 +636,7 @@ export default function PostCard({
               className="flex items-center gap-2 text-gray-600 hover:text-blue-600"
             >
               <ImagePlus size={20} />
-              <span className="text-sm font-medium">Change Photo</span>
+              <span className="text-sm font-medium">{t("changePhoto")}</span>
             </button>
 
             {/* Edit Actions */}
@@ -644,7 +648,7 @@ export default function PostCard({
                 onPress={handleCancelEdit}
                 isDisabled={isUpdating}
               >
-                Cancel
+                {t("cancel")}
               </Button>
 
               <Button
@@ -653,7 +657,7 @@ export default function PostCard({
                 isLoading={isUpdating}
                 isDisabled={!editBody.trim() && !imagePreview}
               >
-                Save Changes
+                {t("saveChanges")}
               </Button>
 
             </div>
@@ -664,12 +668,14 @@ export default function PostCard({
 
           /* Normal Post */
           <>
-            <p className="text-gray-800 text-sm leading-7 whitespace-pre-line">
-              {body}
-            </p>
+            {body && (
+              <p className="text-gray-800 dark:text-slate-200 text-sm leading-7 whitespace-pre-line">
+                {body}
+              </p>
+            )}
 
             {image && (
-              <div className="overflow-hidden rounded-xl border border-gray-100">
+              <div className="overflow-hidden rounded-xl border border-gray-100 dark:border-slate-800">
                 <img
                   src={image}
                   alt="Post"
@@ -679,7 +685,7 @@ export default function PostCard({
             )}
 
             {isShare && sharedPost && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <Avatar
@@ -688,23 +694,23 @@ export default function PostCard({
                       className="h-8 w-8"
                     />
                     <div>
-                      <p className="text-xs font-bold text-slate-900">
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                         {sharedPost.user.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         @{sharedPost.user.username}
                       </p>
                     </div>
                   </div>
                   <Link
                     to={`/${sharedPost._id}`}
-                    className="text-xs font-semibold text-blue-600 hover:underline"
+                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                   >
-                    Original Post
+                    {t("originalPost")}
                   </Link>
                 </div>
                 {sharedPost.body && (
-                  <p className="text-xs text-slate-700 whitespace-pre-line">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line">
                     {sharedPost.body}
                   </p>
                 )}
@@ -719,16 +725,16 @@ export default function PostCard({
             )}
 
             {/* Counts */}
-            <div className="flex justify-between items-center text-xs text-gray-500 py-2">
+            <div className="flex justify-between items-center text-xs text-gray-500 dark:text-slate-400 py-2">
 
               <span className="flex items-center gap-1">
                 <Heart size={15} className="text-red-500" />
-                {currentLikesCount} likes
+                {currentLikesCount} {t("likes")}
               </span>
 
               <div className="flex gap-3">
-                <span>{commentsCount} comments</span>
-                <span>{currentSharesCount} shares</span>
+                <span>{commentsCount} {t("comments")}</span>
+                <span>{currentSharesCount} {t("shares")}</span>
               </div>
 
             </div>
@@ -744,28 +750,28 @@ export default function PostCard({
                 onClick={handleToggleLike}
                 className={`flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg transition ${
                   liked
-                    ? "bg-blue-50 text-blue-600 font-semibold"
-                    : "hover:bg-gray-100 text-gray-600"
+                    ? "bg-blue-50 text-blue-600 font-semibold dark:bg-blue-950/60 dark:text-blue-400"
+                    : "hover:bg-gray-100 text-gray-600 dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
               >
-                <Heart size={18} className={liked ? "fill-blue-600 text-blue-600" : ""} />
-                <span className="text-xs sm:text-sm font-medium">{liked ? "Liked" : "Like"}</span>
+                <Heart size={18} className={liked ? "fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" : ""} />
+                <span className="text-xs sm:text-sm font-medium">{liked ? t("liked") : t("like")}</span>
               </button>
 
               <Link to={"/" + _id} className="w-full text-center">
-                <button className="flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 transition">
+                <button className="flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 dark:text-slate-300 dark:hover:bg-slate-800 transition">
                   <MessageCircle size={18} />
-                  <span className="text-xs sm:text-sm font-medium">Comment</span>
+                  <span className="text-xs sm:text-sm font-medium">{t("comment")}</span>
                 </button>
               </Link>
 
               <button
                 type="button"
                 onClick={() => setIsShareOpen(true)}
-                className="flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 transition"
+                className="flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 dark:text-slate-300 dark:hover:bg-slate-800 transition"
               >
                 <Share2 size={18} />
-                <span className="text-xs sm:text-sm font-medium">Share</span>
+                <span className="text-xs sm:text-sm font-medium">{t("share")}</span>
               </button>
 
             </div>
@@ -783,7 +789,7 @@ export default function PostCard({
                   value={commentContent}
                   onValueChange={setCommentContent}
                   className="flex-1"
-                  placeholder="comment..."
+                  placeholder={t("commentPlaceholder")}
                 />
                 <Button
                   type="submit"
@@ -793,7 +799,7 @@ export default function PostCard({
                   color="primary"
                   className="shrink-0"
                 >
-                  Comment
+                  {t("comment")}
                 </Button>
               </form>
             </div>
@@ -823,30 +829,30 @@ export default function PostCard({
 
       <Modal isOpen={isShareOpen} onOpenChange={setIsShareOpen}>
         <ModalContent>
-          <ModalHeader>Share post</ModalHeader>
+          <ModalHeader>{t("sharePostTitle")}</ModalHeader>
           <ModalBody>
             <Textarea
               value={shareBody}
               onValueChange={setShareBody}
-              placeholder="Say something about this..."
+              placeholder={t("sharePlaceholder")}
               variant="bordered"
               minRows={2}
             />
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-              <p className="font-bold text-slate-900">{user.name}</p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 p-3 text-xs text-slate-600 dark:text-slate-300">
+              <p className="font-bold text-slate-900 dark:text-slate-100">{user.name}</p>
               <p className="mt-1 line-clamp-3">{body}</p>
             </div>
           </ModalBody>
           <ModalFooter>
             <Button variant="flat" onPress={() => setIsShareOpen(false)}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               color="primary"
               isLoading={isSharing}
               onPress={handleSharePost}
             >
-              Share now
+              {t("shareNow")}
             </Button>
           </ModalFooter>
         </ModalContent>

@@ -8,10 +8,12 @@ import {schema} from "../schemas/signinSchema"
 
 import axios from "axios";
 import { authContext } from "../contexts/authContext";
+import { LanguageContext } from "../contexts/LanguageContext";
 
 const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
 export default function Signin() {
+  const { t } = useContext(LanguageContext);
 
  
   const [isVisible, setIsVisible] = useState(false);
@@ -73,12 +75,12 @@ function handleSignIn(data: any) {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-center font-bold text-3xl">Sign In</h1>
+      <h1 className="text-center font-bold text-3xl">{t("signInTitle")}</h1>
 
      <form onSubmit={handleSubmit(handleSignIn)} className="grid gap-6">
       
        <Input
-        label="Email"
+        label={t("email")}
          placeholder="amaar@gmail.com"
           labelPlacement="outside-top"
           classNames={{
@@ -94,7 +96,7 @@ function handleSignIn(data: any) {
           />
 
           <Input
-        label="Password"
+        label={t("password")}
         placeholder="********"
           labelPlacement="outside-top"
           classNames={{
@@ -123,7 +125,7 @@ function handleSignIn(data: any) {
           />   
           <Button isLoading={isloading} type ="submit"
            color="primary">
-            Signin</Button>
+            {t("signInTitle")}</Button>
      </form>
          
     </div>

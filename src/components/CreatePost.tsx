@@ -1,8 +1,10 @@
 
 import type { ChangeEvent } from "react";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import axios from "axios";
+import { addToast } from "@heroui/react";
 import { ImagePlus, X } from "lucide-react";
+import { LanguageContext } from "../contexts/LanguageContext";
 
 const baseUrl = import.meta.env.VITE_BASE_URL || "https://route-posts.routemisr.com";
 
@@ -11,6 +13,7 @@ type CreatePostProps = {
 };
 
 export default function CreatePost({ onPostCreated }: CreatePostProps) {
+  const { t } = useContext(LanguageContext);
   const [showForm, setShowForm] = useState<boolean>(false);
   const [caption, setCaption] = useState<string>("");
   const [imgPreview, setImgPreview] = useState<string | null>(null);
@@ -61,7 +64,9 @@ export default function CreatePost({ onPostCreated }: CreatePostProps) {
     if (!token) return;
 
     const formData = new FormData();
-    formData.append("body", caption);
+    if (caption.trim()) {
+      formData.append("body", caption.trim());
+    }
 
     if (imgFile) {
       formData.append("image", imgFile);
@@ -84,20 +89,28 @@ export default function CreatePost({ onPostCreated }: CreatePostProps) {
       await onPostCreated();
     } catch (err: unknown) {
       console.log(err);
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message ?? "Could not create post";
+      addToast({
+        title: "Error",
+        description: msg,
+        color: "danger",
+      });
     } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mb-6 max-w-2xl mx-auto w-full">
+    <div className="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-4 sm:mb-6 max-w-2xl mx-auto w-full">
 
       {!showForm ? (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full cursor-pointer text-left text-gray-500 hover:text-gray-700 bg-gray-100 rounded-lg px-4 py-3 transition"
+          className="w-full cursor-pointer text-start text-gray-500 hover:text-gray-700 bg-gray-100 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200 rounded-xl px-4 py-3 transition"
         >
-          What's on your mind? Share a post...
+          {t("whatsOnMindPrompt")}
         </button>
       ) : (
         <form
@@ -113,9 +126,9 @@ export default function CreatePost({ onPostCreated }: CreatePostProps) {
               aria-label="Post caption"
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              placeholder="What's on your mind?"
+              placeholder={t("whatsOnMindPlaceholder")}
               rows={3}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-3 border border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             />
           </div>
 
@@ -143,7 +156,7 @@ export default function CreatePost({ onPostCreated }: CreatePostProps) {
 
             <div className="flex items-center space-x-3">
               {/* Image Upload Button */}
-              <label className="cursor-pointer text-gray-600 hover:text-blue-600 transition duration-200">
+              <label className="cursor-pointer text-gray-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 transition duration-200">
                 <input
                   type="file"
                   accept="image/*"
@@ -151,22 +164,22 @@ export default function CreatePost({ onPostCreated }: CreatePostProps) {
                   className="hidden"
                 />
 
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <ImagePlus size={22} />
-                  <span className="text-sm font-medium">Photo</span>
+                  <span className="text-sm font-medium">{t("photo")}</span>
                 </div>
               </label>
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-3">
               {/* Cancel Button */}
               <button
                 type="button"
                 onClick={resetForm}
                 disabled={isLoading}
-                className="text-gray-600 hover:text-gray-800 px-4 py-2 transition"
+                className="text-gray-600 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200 px-4 py-2 transition"
               >
-                Cancel
+                {t("cancel")}
               </button>
 
               {/* Post Button */}
@@ -175,7 +188,7 @@ export default function CreatePost({ onPostCreated }: CreatePostProps) {
                 disabled={isPostDisabled || isLoading}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLoading ? "Posting..." : "Post"}
+                {isLoading ? t("posting") : t("post")}
               </button>
             </div>
 

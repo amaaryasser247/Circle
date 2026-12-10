@@ -13,6 +13,8 @@ import ProtectedRoutes from './Routes/ProtectedRoutes';
 import GuestRoutes from './Routes/GuestRoutes';
 import CounterContextProvider from './contexts/Countercontext';
 import AuthContextProvider from './contexts/authContext';
+import ThemeContextProvider from './contexts/ThemeContext';
+import LanguageContextProvider from './contexts/LanguageContext';
 import PostDetails from './pages/PostDetails';
 import UserProfile from './pages/UserProfile';
 import Notifications from './pages/Notifications';
@@ -49,6 +51,8 @@ function App() {
 
   return (
    <>
+   <LanguageContextProvider>
+   <ThemeContextProvider>
    <QueryClientProvider client={queryClient}>
     <ReactQueryDevtools/>
    <AuthContextProvider>
@@ -60,6 +64,8 @@ function App() {
     </CounterContextProvider>
    </AuthContextProvider>
    </QueryClientProvider>
+   </ThemeContextProvider>
+   </LanguageContextProvider>
       
    </>
      

@@ -23,4 +23,4 @@ export const schema = zod.object({
   return data.password == data.rePassword 
   
 },
-{ path:["repassword"] , error : "passwords must match"} ,)
+{ path:["rePassword"] , message : "passwords dont match"} ,)

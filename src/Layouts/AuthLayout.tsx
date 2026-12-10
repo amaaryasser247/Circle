@@ -1,5 +1,9 @@
 // src/Layouts/AuthLayout.tsx
+import { useContext } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { Languages, Moon, Sun } from "lucide-react";
+import { LanguageContext } from "../contexts/LanguageContext";
+import { ThemeContext } from "../contexts/ThemeContext";
 
 // Used only if the current path name is not recognised
 const FALLBACK_SIGNUP_PATH = "/signup";
@@ -47,6 +51,8 @@ const columns = [
 
 export default function AuthLayout() {
   const { pathname } = useLocation();
+  const { lang, toggleLang, t } = useContext(LanguageContext);
+  const { theme, toggleTheme } = useContext(ThemeContext);
 
   // Build the link from the current URL so it always matches the router
   const segments = pathname.split("/").filter(Boolean);
@@ -138,7 +144,28 @@ export default function AuthLayout() {
       </div>
 
       {/* Right Side - Auth Content */}
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-linear`-to-b from-sky-50 via-white to-sky-100/60 px-6 py-10 sm:px-12">
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-linear-to-b from-sky-50 via-white to-sky-100/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-6 py-10 sm:px-12">
+        <div className="absolute end-4 top-4 z-20 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label="Toggle language"
+            title={lang === "en" ? "التبديل للعربية" : "Switch to English"}
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-slate-200 bg-white/80 px-2.5 text-xs font-bold text-slate-700 shadow-xs backdrop-blur transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Languages size={14} />
+            <span>{t("switchLangLabel")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e)}
+            aria-label="Toggle dark mode"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-700 shadow-xs backdrop-blur transition hover:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-amber-400 dark:hover:bg-slate-800"
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+        </div>
         {/* Orbit arcs + glows */}
         <div className="pointer-events-none absolute -bottom-72 left-1/2 h-144 w-xl -translate-x-1/2 rounded-full border border-sky-200/70" />
         <div className="pointer-events-none absolute -bottom-96 left-1/2 h-208 w-208 -translate-x-1/2 rounded-full border border-sky-200/50" />
@@ -156,17 +183,17 @@ export default function AuthLayout() {
         </div>
 
         {/* Auth card (all form labels forced to black) */}
-        <div className="relative z-10 w-full max-w-md rounded-3xl border border-white bg-white/80 p-8 text-slate-900 shadow-2xl shadow-sky-200/60 ring-1 ring-sky-100 backdrop-blur-xl sm:p-10 [&_label]:text-slate-900!">
+        <div className="relative z-10 w-full max-w-md rounded-3xl border border-white bg-white/80 p-8 text-slate-900 shadow-2xl shadow-sky-200/60 ring-1 ring-sky-100 backdrop-blur-xl sm:p-10 [&_label]:text-slate-900! dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:shadow-none dark:ring-slate-800 dark:[&_label]:text-slate-100!">
           <Outlet />
 
           {/* Switch between Signin / Signup */}
-          <div className="mt-6 border-t border-slate-200 pt-6 text-center text-sm text-slate-600">
-            {isSignup ? "Already have an account? " : "Don't have an account? "}
+          <div className="mt-6 border-t border-slate-200 dark:border-slate-800 pt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+            {isSignup ? t("alreadyHaveAccount") : t("dontHaveAccount")}
             <Link
               to={switchPath}
               className="font-semibold text-sky-600 transition hover:text-sky-700 hover:underline"
             >
-              {isSignup ? "Sign in" : "Sign up"}
+              {isSignup ? t("signInLink") : t("signUpLink")}
             </Link>
           </div>
         </div>

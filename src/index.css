@@ -10,9 +10,28 @@
 
 @layer base{
     body{
-        @apply bg-[#f0f2f5] text-slate-900;
+        @apply bg-[#f0f2f5] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100;
     }
     button{
         @apply cursor-pointer;
     }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+}
+
+html.theme-animating,
+html.theme-animating * {
+    transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease !important;
 }

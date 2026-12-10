@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { addToast } from "@heroui/react";
 import { postsService } from "../services/postsService";
 import { commentsService } from "../services/commentsService";
+import { LanguageContext } from "../contexts/LanguageContext";
 import type { Post } from "../interfaces/post";
 import type { Comment } from "../interfaces/comment";
 import PostCard from "../components/PostCard";
@@ -22,6 +23,7 @@ async function fetchPostData(postId: string) {
 
 export default function PostDetails() {
   const { postId } = useParams();
+  const { t } = useContext(LanguageContext);
   const [post, setPost] = useState<Post>();
   const [comments, setComments] = useState<Comment[]>([]);
   const [hasError, setHasError] = useState(false);
@@ -88,9 +90,9 @@ export default function PostDetails() {
   if (hasError) {
     return (
       <div className="w-full px-4 py-16 text-center">
-        <p className="mb-4 text-gray-600">Could not load this post.</p>
-        <Link to="/" className="font-semibold text-sky-600 hover:underline">
-          Back to Feed
+        <p className="mb-4 text-gray-600 dark:text-slate-400">{t("couldNotLoadPost")}</p>
+        <Link to="/" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+          {t("backToFeed")}
         </Link>
       </div>
     );
