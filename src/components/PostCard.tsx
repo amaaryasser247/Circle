@@ -253,14 +253,22 @@ export default function PostCard({
   const [isSavingComment, setIsSavingComment] = useState(false);
 
   async function createComment() {
-    if (!commentContent.trim()) return
+    if (!commentContent.trim() || isloading) return
     setIsloading(true)
     try {
-      await commentsService.createComment(_id, commentContent)
+      await commentsService.createComment(_id, commentContent.trim())
       setCommentContent("")
       await getPosts?.()
-    } catch (err) {
+    } catch (err: unknown) {
       console.log(err)
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message ?? "Could not add comment"
+      addToast({
+        title: "Error",
+        description: msg,
+        color: "danger",
+      })
     } finally {
       setIsloading(false)
     }
@@ -488,33 +496,33 @@ export default function PostCard({
     <Card className="w-full max-w-2xl mx-auto bg-white border border-gray-200 shadow-sm rounded-2xl">
 
       {/* Header */}
-      <CardHeader className="flex justify-between items-center px-5 pt-5 pb-3">
+      <CardHeader className="flex justify-between items-center gap-2 px-4 sm:px-5 pt-4 sm:pt-5 pb-3">
 
         <Link
           to={user._id === myUser?._id ? "/profile" : `/profile/${user._id}`}
-          className="flex items-center gap-3"
+          className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3"
         >
           <Avatar
             src={user.photo}
             name={user.name}
-            className="w-12 h-12"
+            className="h-10 w-10 sm:h-12 sm:w-12 shrink-0"
           />
 
-          <div>
-            <h3 className="font-semibold text-gray-900 text-sm hover:underline">
+          <div className="min-w-0">
+            <h3 className="truncate font-semibold text-gray-900 text-sm hover:underline">
               {user.name}
             </h3>
 
-            <div className="flex items-center gap-2 text-xs text-gray-500">
-              <span>@{user.username}</span>
+            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+              <span className="truncate">@{user.username}</span>
               <span>·</span>
-              <span>{formattedDate}</span>
+              <span className="shrink-0">{formattedDate}</span>
             </div>
           </div>
         </Link>
 
         {/* More Dropdown */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {isBookmarked && (
             <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-600">
               <Bookmark size={12} className="fill-blue-600" />
@@ -575,7 +583,7 @@ export default function PostCard({
       </CardHeader>
 
       {/* Post Content */}
-      <CardBody className="px-5 pt-1 pb-3 gap-4">
+      <CardBody className="px-4 sm:px-5 pt-1 pb-3 gap-4">
 
         {isEditing ? (
 
@@ -728,48 +736,66 @@ export default function PostCard({
             <Divider />
 
             {/* Actions */}
-            <div className="grid grid-cols-3 gap-2 place-items-center">
+            <div className="grid grid-cols-3 gap-1 sm:gap-2 place-items-center">
 
               <button
                 type="button"
                 disabled={isLiking}
                 onClick={handleToggleLike}
-                className={`flex w-full items-center justify-center gap-2 py-2 rounded-lg transition ${
+                className={`flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg transition ${
                   liked
                     ? "bg-blue-50 text-blue-600 font-semibold"
                     : "hover:bg-gray-100 text-gray-600"
                 }`}
               >
-                <Heart size={19} className={liked ? "fill-blue-600 text-blue-600" : ""} />
-                <span className="text-sm font-medium">{liked ? "Liked" : "Like"}</span>
+                <Heart size={18} className={liked ? "fill-blue-600 text-blue-600" : ""} />
+                <span className="text-xs sm:text-sm font-medium">{liked ? "Liked" : "Like"}</span>
               </button>
 
               <Link to={"/" + _id} className="w-full text-center">
-                <button className="flex w-full items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 transition">
-                  <MessageCircle size={19} />
-                  <span className="text-sm font-medium">Comment</span>
+                <button className="flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 transition">
+                  <MessageCircle size={18} />
+                  <span className="text-xs sm:text-sm font-medium">Comment</span>
                 </button>
               </Link>
 
               <button
                 type="button"
                 onClick={() => setIsShareOpen(true)}
-                className="flex w-full items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 transition"
+                className="flex w-full items-center justify-center gap-1.5 sm:gap-2 py-2 rounded-lg hover:bg-gray-100 text-gray-600 transition"
               >
-                <Share2 size={19} />
-                <span className="text-sm font-medium">Share</span>
+                <Share2 size={18} />
+                <span className="text-xs sm:text-sm font-medium">Share</span>
               </button>
 
             </div>
 
             <div>
-              <Divider/>
-              <Input 
-              value={commentContent}
-              onChange={(e) => setCommentContent(e.target.value)}
-              className="mt-5" 
-              placeholder="comment..."
-               endContent={<Button isLoading={isloading} color="primary"  onPress={createComment}>Comment</Button>} />
+              <Divider />
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createComment();
+                }}
+                className="mt-4 flex items-center gap-2"
+              >
+                <Input
+                  value={commentContent}
+                  onValueChange={setCommentContent}
+                  className="flex-1"
+                  placeholder="comment..."
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  isLoading={isloading}
+                  isDisabled={!commentContent.trim() || isloading}
+                  color="primary"
+                  className="shrink-0"
+                >
+                  Comment
+                </Button>
+              </form>
             </div>
 
             {/* Comments (post details page) */}
